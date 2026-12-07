@@ -24,7 +24,13 @@
       "summary": "A native Bible reader app for iPhone with highlights, notes, themes, and search.",
       "order": 20,
       "tags": ["Swift", "SwiftUI"],
-      "sourceUrl": "https://github.com/brandonkthomas/SwiftBible"
+      "sourceUrl": "https://github.com/brandonkthomas/SwiftBible",
+      "downloads": [
+        {
+          "label": "iPhone",
+          "url": "https://apps.apple.com/us/app/id6790014524"
+        }
+      ]
     },
     {
       "slug": "homeplus",

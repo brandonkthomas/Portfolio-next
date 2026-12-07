@@ -245,7 +245,7 @@ public sealed class RoutesTests : IClassFixture<WebApplicationFactory<Program>>
     [InlineData("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153 Safari/537.36", "\"Windows\"", true)]
     [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153 Safari/537.36", "\"macOS\"", false)]
     [InlineData("", null, false)]
-    public async Task Windows_download_is_offered_only_to_windows_clients(string userAgent, string? platformHint, bool expected)
+    public async Task Windows_download_is_offered_only_to_windows_clients_and_unscoped_downloads_to_all(string userAgent, string? platformHint, bool expected)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/projects");
         request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
@@ -259,6 +259,7 @@ public sealed class RoutesTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(expected, html.Contains("Download Spectrometer for Windows", StringComparison.Ordinal));
+        Assert.Contains("Download SwiftBible for iPhone", html, StringComparison.Ordinal);
         Assert.Contains("User-Agent", response.Headers.Vary);
         Assert.Contains("Sec-CH-UA-Platform", response.Headers.Vary);
     }

@@ -19,6 +19,9 @@ public sealed class ProjectsModel(
     /// <summary>Gets the ordered projects rendered by the view.</summary>
     public IReadOnlyList<ProjectRecord> Projects { get; private set; } = [];
 
+    /// <summary>Gets how many grid rows show before the rest collapse behind "Show more" (projects.css mirrors this per column count).</summary>
+    public const int CollapsedRowCount = 4;
+
     /// <summary>Gets own-work projects rendered as grid cards w/ this request's actions.</summary>
     public IReadOnlyList<ProjectCard> OwnProjectCards { get; private set; } = [];
 

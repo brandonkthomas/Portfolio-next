@@ -40,7 +40,7 @@
       },
       "meta": "Oct 2026",
       "summary": "Native macOS app for browsing and applying hidden system settings.",
-      "order": 24,
+      "order": 30,
       "tags": ["Swift", "SwiftUI"],
       "sourceUrl": "https://github.com/brandonkthomas/Tinker",
       "downloads": [
@@ -78,7 +78,7 @@
       },
       "meta": "Feb 2026",
       "summary": "Web music streamer with Spotify & SoundCloud support.",
-      "order": 25,
+      "order": 50,
       "tags": [".NET Core", "TypeScript", "CSS"],
       "sourceUrl": "https://github.com/brandonkthomas/WebAmp"
     },
@@ -90,7 +90,7 @@
       },
       "meta": "Jun 2026",
       "summary": "Native HomeKit controller for iPhone (unfinished).",
-      "order": 22,
+      "order": 60,
       "tags": ["Swift", "SwiftUI"],
       "sourceUrl": "https://github.com/brandonkthomas/HomePlus"
     },
@@ -99,25 +99,17 @@
       "title": "BulkFileOrganizer",
       "meta": "Feb 2026",
       "summary": "High-performance CLI for bulk-copying & file bucket organization.",
-      "order": 50,
+      "order": 70,
       "tags": ["C#", "CLI"],
       "sourceUrl": "https://github.com/brandonkthomas/BulkFileOrganizer"
     },
     {
-      "slug": "deployment-scripts",
-      "title": "Deployment Scripts",
-      "summary": "Various shell utils for new deployments & bootable Windows installers.",
-      "order": 70,
+      "slug": "utils",
+      "title": "Utils",
+      "summary": "Small shell helpers for various deployment/maintenance tasks.",
+      "order": 80,
       "tags": ["Shell", "CLI"],
-      "sourceUrl": "https://github.com/brandonkthomas/deployment-scripts"
-    },
-    {
-      "slug": "maintenance-scripts",
-      "title": "Maintenance Scripts",
-      "summary": "Various shell utils for macOS workstation management.",
-      "order": 70,
-      "tags": ["Shell", "CLI"],
-      "sourceUrl": "https://github.com/brandonkthomas/deployment-scripts"
+      "sourceUrl": "https://github.com/brandonkthomas/utils"
     },
     {
       "slug": "filepizza",
@@ -128,6 +120,16 @@
       "section": "hosted",
       "tags": ["Hosted", "WebRTC"],
       "liveUrl": "https://fp.brandonthomas.net"
+    },
+    {
+      "slug": "swift-foil",
+      "title": "SwiftFoil",
+      "meta": "Dec 2026",
+      "summary": "Tilting, foil-shaded SwiftUI/Metal card view.",
+      "order": 10,
+      "section": "experiments",
+      "tags": ["Swift", "SwiftUI", "Metal"],
+      "sourceUrl": "https://github.com/brandonkthomas/SwiftFoil"
     }
   ]
 }

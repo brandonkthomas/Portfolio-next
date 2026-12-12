@@ -7,12 +7,21 @@
 
 <partial name="_ProjectTagSymbols" />
 
-<ol class="project-list">
-    @foreach (var card in Model.OwnProjectCards)
+@* Past 4 rows the grid collapses to a faded peek of row 5 + "Show more". Rows depend on the column count,
+   so CSS decides when that applies; the toggle is a native checkbox, so it works without JavaScript. *@
+<div class="project-grid">
+    <ol class="project-list">
+        @foreach (var card in Model.OwnProjectCards)
+        {
+            <li><partial name="_ProjectCard" model="card" /></li>
+        }
+    </ol>
+    @if (Model.OwnProjectCards.Count > ProjectsModel.CollapsedRowCount)
     {
-        <li><partial name="_ProjectCard" model="card" /></li>
+        <input type="checkbox" id="project-list-expand" class="project-list-toggle">
+        <label for="project-list-expand" class="project-list-more">Show more</label>
     }
-</ol>
+</div>
 
 <partial name="_CompactProjectSection" model="Model.HostedSection" />
 <partial name="_CompactProjectSection" model="Model.ExperimentsSection" />

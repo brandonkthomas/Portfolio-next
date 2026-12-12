@@ -20,6 +20,85 @@ ol.project-list > li {
 }
 
 /* ================================================================= */
+/* Collapsed grid: more than 4 rows shows rows 1-4, a faded peek of row 5,
+   and "Show more". Checking the visually hidden toggle expands it.
+   2 columns: collapses past 8 cards; 1 column: past 4 cards */
+input.project-list-toggle {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+label.project-list-more {
+    display: none;
+    inline-size: fit-content;
+    margin: 0.75rem auto 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-decoration-line: underline;
+    text-decoration-color: var(--text-muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    transition: text-decoration-color 0.2s ease;
+}
+
+label.project-list-more:hover,
+input.project-list-toggle:focus-visible ~ label.project-list-more {
+    text-decoration-color: var(--text-primary);
+}
+
+input.project-list-toggle:focus-visible ~ label.project-list-more {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+}
+
+@media (width >= 40rem) {
+    div.project-grid:has(> input.project-list-toggle:not(:checked)):has(> ol > li:nth-child(9)) {
+        & > ol > li:nth-child(n + 11) {
+            display: none;
+        }
+
+        /* Peek row: the top of each card, fading out; clicks go to "Show more" instead */
+        & > ol > li:nth-child(9),
+        & > ol > li:nth-child(10) {
+            max-block-size: 4.5rem;
+            overflow: hidden;
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+            mask-image: linear-gradient(to bottom, black, transparent);
+        }
+
+        & > label.project-list-more {
+            display: block;
+        }
+    }
+}
+
+@media (width < 40rem) {
+    div.project-grid:has(> input.project-list-toggle:not(:checked)):has(> ol > li:nth-child(5)) {
+        & > ol > li:nth-child(n + 6) {
+            display: none;
+        }
+
+        /* Peek row: the top of the card, fading out */
+        & > ol > li:nth-child(5) {
+            max-block-size: 4.5rem;
+            overflow: hidden;
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+            mask-image: linear-gradient(to bottom, black, transparent);
+        }
+
+        & > label.project-list-more {
+            display: block;
+        }
+    }
+}
+
+/* ================================================================= */
 /* Card */
 .project-card {
     --project-card-background: color-mix(in srgb, var(--bg-primary), var(--text-primary) 2.5%);
@@ -311,6 +390,13 @@ span.compact-project-title {
 a.compact-project:hover span.compact-project-title,
 a.compact-project:focus-visible span.compact-project-title {
     text-decoration-color: var(--text-primary);
+}
+
+/* Touch screens have no hover, so the title keeps the muted underline shared links use */
+@media (hover: none) {
+    span.compact-project-title {
+        text-decoration-color: var(--text-muted);
+    }
 }
 
 span.compact-project-summary {

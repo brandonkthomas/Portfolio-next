@@ -273,6 +273,27 @@ public sealed class RoutesTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Single(Regex.Matches(html, "<details class=\"project-card"));
     }
 
+    [Theory]
+    [InlineData(4, false)]
+    [InlineData(5, true)]
+    public async Task Project_grid_offers_show_more_only_past_the_collapsed_row_count(int cards, bool expected)
+    {
+        var projects = Enumerable.Range(1, cards)
+            .Select(order => new ProjectRecord { Slug = $"p{order}", Title = $"P{order}", Summary = "Card.", Order = order, Tags = ["Web"] })
+            .ToArray();
+
+        using var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IProjectCatalog>();
+            services.AddSingleton<IProjectCatalog>(new StubProjectCatalog(projects));
+        }));
+        using var client = factory.CreateClient();
+        var html = await client.GetStringAsync("/projects");
+
+        Assert.Equal(expected, html.Contains("<label for=\"project-list-expand\" class=\"project-list-more\">Show more</label>", StringComparison.Ordinal));
+        Assert.Equal(cards, Regex.Matches(html, "class=\"project-card[ \"]").Count);
+    }
+
     private sealed class StubProjectCatalog(IReadOnlyList<ProjectRecord> projects) : IProjectCatalog
     {
         public IReadOnlyList<ProjectRecord> Projects { get; } = projects;

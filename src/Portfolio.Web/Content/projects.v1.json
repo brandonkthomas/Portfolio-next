@@ -9,7 +9,7 @@
         "invertInDarkTheme": true
       },
       "meta": "Apr 2025",
-      "summary": "Previous iteration of my portfolio site. Included an interactive business card/background, a project showcase grid, and a photo gallery.",
+      "summary": "Previous portfolio version. Features interactive card/projects/background.",
       "order": 10,
       "tags": [".NET Core", "TypeScript", "Three.js"],
       "sourceUrl": "https://github.com/brandonkthomas/Portfolio"
@@ -20,8 +20,8 @@
       "icon": {
         "path": "/assets/webp/projects/swift-bible.webp"
       },
-      "meta": "started Jun 2026 (Ongoing)",
-      "summary": "A native Bible reader app for iPhone with highlights, notes, themes, and search.",
+      "meta": "Created Jun 2026 (Ongoing)",
+      "summary": "Native Bible reader app for iPhone with highlights, notes, themes, and search.",
       "order": 20,
       "tags": ["Swift", "SwiftUI"],
       "sourceUrl": "https://github.com/brandonkthomas/SwiftBible",
@@ -33,28 +33,23 @@
       ]
     },
     {
-      "slug": "homeplus",
-      "title": "HomePlus",
+      "slug": "tinker",
+      "title": "Tinker",
       "icon": {
-        "path": "/assets/webp/projects/homeplus.webp"
+        "path": "/assets/webp/projects/tinker.webp"
       },
-      "meta": "Jun 2026",
-      "summary": "A native HomeKit controller for iPhone. First Swift project; unfinished.",
-      "order": 22,
+      "meta": "Oct 2026",
+      "summary": "Native macOS app for browsing and applying hidden system settings.",
+      "order": 24,
       "tags": ["Swift", "SwiftUI"],
-      "sourceUrl": "https://github.com/brandonkthomas/HomePlus"
-    },
-    {
-      "slug": "webamp",
-      "title": "WebAmp",
-      "icon": {
-        "path": "/assets/webp/projects/webamp.webp"
-      },
-      "meta": "Feb 2026",
-      "summary": "A web-based music streamer with Spotify and SoundCloud support.",
-      "order": 25,
-      "tags": [".NET Core", "TypeScript", "CSS"],
-      "sourceUrl": "https://github.com/brandonkthomas/WebAmp"
+      "sourceUrl": "https://github.com/brandonkthomas/Tinker",
+      "downloads": [
+        {
+          "label": "macOS",
+          "url": "https://github.com/brandonkthomas/Tinker/releases/download/v1.0/Tinker-1.0.zip",
+          "platform": "macos"
+        }
+      ]
     },
     {
       "slug": "spectrometer",
@@ -63,7 +58,7 @@
         "path": "/assets/webp/projects/spectrometer.webp"
       },
       "meta": "Aug 2024",
-      "summary": "A modern Windows hardware monitor with sensor lists and customizable graphs.",
+      "summary": "Modern Windows hardware monitor with sensor lists & customizable graphs.",
       "order": 40,
       "tags": ["C#", "WPF", "Windows"],
       "sourceUrl": "https://github.com/brandonkthomas/Spectrometer",
@@ -76,10 +71,34 @@
       ]
     },
     {
+      "slug": "webamp",
+      "title": "WebAmp",
+      "icon": {
+        "path": "/assets/webp/projects/webamp.webp"
+      },
+      "meta": "Feb 2026",
+      "summary": "Web music streamer with Spotify & SoundCloud support.",
+      "order": 25,
+      "tags": [".NET Core", "TypeScript", "CSS"],
+      "sourceUrl": "https://github.com/brandonkthomas/WebAmp"
+    },
+    {
+      "slug": "homeplus",
+      "title": "HomePlus",
+      "icon": {
+        "path": "/assets/webp/projects/homeplus.webp"
+      },
+      "meta": "Jun 2026",
+      "summary": "Native HomeKit controller for iPhone (unfinished).",
+      "order": 22,
+      "tags": ["Swift", "SwiftUI"],
+      "sourceUrl": "https://github.com/brandonkthomas/HomePlus"
+    },
+    {
       "slug": "bulk-file-organizer",
       "title": "BulkFileOrganizer",
       "meta": "Feb 2026",
-      "summary": "A high-performance CLI for bulk copying and moving files into organized buckets.",
+      "summary": "High-performance CLI for bulk-copying & file bucket organization.",
       "order": 50,
       "tags": ["C#", "CLI"],
       "sourceUrl": "https://github.com/brandonkthomas/BulkFileOrganizer"
@@ -87,10 +106,28 @@
     {
       "slug": "deployment-scripts",
       "title": "Deployment Scripts",
-      "summary": "Shell utilities for new macOS deployments and creating bootable Windows installation media.",
+      "summary": "Various shell utils for new deployments & bootable Windows installers.",
       "order": 70,
       "tags": ["Shell", "CLI"],
       "sourceUrl": "https://github.com/brandonkthomas/deployment-scripts"
+    },
+    {
+      "slug": "maintenance-scripts",
+      "title": "Maintenance Scripts",
+      "summary": "Various shell utils for macOS workstation management.",
+      "order": 70,
+      "tags": ["Shell", "CLI"],
+      "sourceUrl": "https://github.com/brandonkthomas/deployment-scripts"
+    },
+    {
+      "slug": "filepizza",
+      "title": "FilePizza",
+      "meta": "Dec 2026",
+      "summary": "Peer-to-peer file transfer between browsers.",
+      "order": 10,
+      "section": "hosted",
+      "tags": ["Hosted", "WebRTC"],
+      "liveUrl": "https://fp.brandonthomas.net"
     }
   ]
 }

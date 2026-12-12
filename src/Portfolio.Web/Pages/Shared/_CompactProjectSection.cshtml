@@ -1,0 +1,29 @@
+@model CompactProjectSection
+@* Titled compact list (Self-Hosted, Experiments); rows past the visible count collapse into a native disclosure that works without JavaScript *@
+@if (Model.Projects.Count > 0)
+{
+    <section class="project-section" aria-labelledby="@Model.HeadingId">
+        <h2 id="@Model.HeadingId">@Model.Heading</h2>
+        <ul class="compact-project-list">
+            @foreach (var project in Model.Visible)
+            {
+                <partial name="_CompactProjectRow" model="project" />
+            }
+        </ul>
+        @if (Model.Collapsed.Count > 0)
+        {
+            <details class="compact-project-more">
+                <summary>
+                    <span class="compact-project-more-closed">Show @Model.Collapsed.Count more</span>
+                    <span class="compact-project-more-open">Show less</span>
+                </summary>
+                <ul class="compact-project-list">
+                    @foreach (var project in Model.Collapsed)
+                    {
+                        <partial name="_CompactProjectRow" model="project" />
+                    }
+                </ul>
+            </details>
+        }
+    </section>
+}

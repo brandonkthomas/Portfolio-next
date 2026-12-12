@@ -32,7 +32,7 @@ button {
 ul.navigation-list,
 ul.contact-list,
 ol.project-list,
-ul.project-links,
+ul.compact-project-list,
 ul.tag-list,
 ol.photo-list {
     margin: 0;

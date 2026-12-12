@@ -1,0 +1,17 @@
+@using Portfolio.Web.Content.Projects
+@model ProjectRecord
+@* 1 compact row linking to the live site, or to source when there is no live site (catalog validation requires one) *@
+@{
+    var url = Model.LiveUrl ?? Model.SourceUrl!;
+}
+<li>
+    <a class="compact-project" href="@url" rel="@(url.StartsWith('/') ? null : "external")">
+        <partial name="_ProjectIcon" model="Model" />
+        <span class="compact-project-title">@Model.Title</span>
+        <span class="compact-project-summary">@Model.Summary</span>
+        @if (!string.IsNullOrWhiteSpace(Model.Meta))
+        {
+            <span class="compact-project-meta">@Model.Meta</span>
+        }
+    </a>
+</li>

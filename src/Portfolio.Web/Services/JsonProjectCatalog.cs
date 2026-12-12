@@ -40,8 +40,10 @@ public sealed partial class JsonProjectCatalog : IProjectCatalog
             throw new CatalogValidationException("Project catalog", errors);
         }
 
+        // Section first so catalog order matches the page's rendered order
         var projects = document.Projects
-            .OrderBy(project => project.Order)
+            .OrderBy(project => ProjectSections.RankOf(project.EffectiveSection))
+            .ThenBy(project => project.Order)
             .ThenBy(project => project.Title, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
@@ -93,6 +95,24 @@ public sealed partial class JsonProjectCatalog : IProjectCatalog
             if (project.Tags.Distinct(StringComparer.OrdinalIgnoreCase).Count() != project.Tags.Count)
             {
                 errors.Add($"Project '{label}' contains duplicate tags.");
+            }
+
+            if (ProjectSections.RankOf(project.EffectiveSection) < 0)
+            {
+                errors.Add($"Project '{label}' section '{project.Section}' must be projects, hosted, or experiments.");
+            }
+            else if (project.EffectiveSection != ProjectSections.Projects)
+            {
+                // Compact list rows link to one destination and render no downloads
+                if (string.IsNullOrWhiteSpace(project.LiveUrl) && string.IsNullOrWhiteSpace(project.SourceUrl))
+                {
+                    errors.Add($"Project '{label}' in section '{project.Section}' requires a liveUrl or sourceUrl.");
+                }
+
+                if (project.Downloads.Count > 0)
+                {
+                    errors.Add($"Project '{label}' in section '{project.Section}' cannot have downloads.");
+                }
             }
 
             ValidateIcon(project.Icon, $"Project '{label}' icon", webRootPath, errors);

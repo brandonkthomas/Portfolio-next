@@ -3,10 +3,12 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Portfolio.Web.Content.Photos;
+using Portfolio.Web.Content.Projects;
 using Portfolio.Web.Services;
 
 namespace Portfolio.Web.Tests;
@@ -178,6 +180,102 @@ public sealed class RoutesTests : IClassFixture<WebApplicationFactory<Program>>
             Assert.Equal(HttpStatusCode.OK, iconResponse.StatusCode);
             Assert.Equal(expectedContentType, iconResponse.Content.Headers.ContentType?.MediaType);
         }
+    }
+
+    [Fact]
+    public async Task Projects_render_compact_sections_and_collapse_rows_after_five()
+    {
+        ProjectRecord Entry(string slug, string section, int order) => new()
+        {
+            Slug = slug,
+            Title = slug,
+            Summary = $"{slug} summary",
+            Order = order,
+            Section = section,
+            Tags = ["Web"],
+            LiveUrl = section == ProjectSections.Hosted ? $"https://{slug}.example.com" : $"/{slug}/"
+        };
+
+        ProjectRecord[] projects =
+        [
+            Entry("hosted-app", ProjectSections.Hosted, 1),
+            .. Enumerable.Range(1, 7).Select(order => Entry($"toy-{order}", ProjectSections.Experiments, order))
+        ];
+
+        using var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IProjectCatalog>();
+            services.AddSingleton<IProjectCatalog>(new StubProjectCatalog(projects));
+        }));
+        using var client = factory.CreateClient();
+        var html = await client.GetStringAsync("/projects");
+
+        Assert.Contains("<h2 id=\"hosted-heading\">Hosted</h2>", html, StringComparison.Ordinal);
+        Assert.Contains("<a class=\"compact-project\" href=\"https://hosted-app.example.com\" rel=\"external\">", html, StringComparison.Ordinal);
+        Assert.Contains("<a class=\"compact-project\" href=\"/toy-1/\">", html, StringComparison.Ordinal);
+
+        // Rows 6 and 7 sit inside the disclosure; row 5 does not
+        var disclosure = html[html.IndexOf("<details class=\"compact-project-more\">", StringComparison.Ordinal)..];
+        Assert.Contains("Show 2 more", disclosure, StringComparison.Ordinal);
+        Assert.Contains("href=\"/toy-6/\"", disclosure, StringComparison.Ordinal);
+        Assert.Contains("href=\"/toy-7/\"", disclosure, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/toy-5/\"", disclosure, StringComparison.Ordinal);
+
+        // The hosted section has 1 row, so only experiments get a disclosure; no own projects means an empty full list
+        Assert.Single(Regex.Matches(html, "<details class=\"compact-project-more\">"));
+        Assert.DoesNotContain("class=\"project-card", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Project_cards_link_once_or_open_stacked_actions()
+    {
+        ProjectRecord[] projects =
+        [
+            new() { Slug = "static", Title = "Static", Summary = "No links.", Order = 1, Tags = ["Web"] },
+            new() { Slug = "single", Title = "Single", Summary = "One link.", Order = 2, Tags = ["Web"], SourceUrl = "https://github.com/example/single" },
+            new()
+            {
+                Slug = "multi",
+                Title = "Multi",
+                Summary = "Two links.",
+                Order = 3,
+                Tags = ["Web"],
+                SourceUrl = "https://github.com/example/multi",
+                Downloads = [new ProjectDownload { Label = "iPhone", Url = "https://apps.example.com/multi" }]
+            }
+        ];
+
+        using var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IProjectCatalog>();
+            services.AddSingleton<IProjectCatalog>(new StubProjectCatalog(projects));
+        }));
+        using var client = factory.CreateClient();
+        var html = await client.GetStringAsync("/projects");
+
+        // Static card: no link, no arrow
+        var staticCard = Regex.Match(html, "<article class=\"project-card\">.*?</article>", RegexOptions.Singleline).Value;
+        Assert.Contains("Static", staticCard, StringComparison.Ordinal);
+        Assert.DoesNotContain("<a ", staticCard, StringComparison.Ordinal);
+        Assert.DoesNotContain("project-card-arrow", staticCard, StringComparison.Ordinal);
+
+        // Single action: the title is the card's only link
+        var singleCard = Regex.Match(html, "<article class=\"project-card project-card-interactive\">.*?</article>", RegexOptions.Singleline).Value;
+        Assert.Contains("<a class=\"project-card-link\" href=\"https://github.com/example/single\" rel=\"external\" aria-label=\"View Single on GitHub\">Single</a>", singleCard, StringComparison.Ordinal);
+        Assert.Contains("project-card-arrow", singleCard, StringComparison.Ordinal);
+
+        // Several actions: exclusive disclosure w/ download first, then source
+        var multiCard = Regex.Match(html, "<details class=\"project-card project-card-interactive\" name=\"project-card-actions\">.*?</details>", RegexOptions.Singleline).Value;
+        Assert.DoesNotContain("project-card-link", multiCard, StringComparison.Ordinal);
+        var download = multiCard.IndexOf(">Download for iPhone</a>", StringComparison.Ordinal);
+        var source = multiCard.IndexOf(">Source</a>", StringComparison.Ordinal);
+        Assert.True(download > 0 && source > download, "Expected the download action before the source action.");
+        Assert.Single(Regex.Matches(html, "<details class=\"project-card"));
+    }
+
+    private sealed class StubProjectCatalog(IReadOnlyList<ProjectRecord> projects) : IProjectCatalog
+    {
+        public IReadOnlyList<ProjectRecord> Projects { get; } = projects;
     }
 
     [Fact]

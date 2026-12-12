@@ -1,9 +1,64 @@
-/* Projects view list, icons, tags, and links */
+/* Projects view card grid, icons, tags, action overlay, and compact sections */
 
 /* ================================================================= */
-/* Project list and icons */
-ol.project-list > li + li {
-    margin-block-start: 3rem;
+/* Card grid: 2 columns, 1 on narrow screens */
+ol.project-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (width < 40rem) {
+    ol.project-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Stretches each card to its row's height */
+ol.project-list > li {
+    display: grid;
+}
+
+/* ================================================================= */
+/* Card */
+.project-card {
+    --project-card-background: color-mix(in srgb, var(--bg-primary), var(--text-primary) 2.5%);
+    --project-card-actions-animation: project-card-actions-in 0.2s ease;
+    position: relative;
+    block-size: 100%;
+    /* Softer than the shared border token */
+    border: 1px solid color-mix(in srgb, var(--border-color), var(--bg-primary) 40%);
+    border-radius: 0.75rem;
+    background: var(--project-card-background);
+    transition: border-color 0.2s ease;
+}
+
+/* Darkens w/ the corner arrow on hover */
+.project-card-interactive:hover {
+    border-color: color-mix(in srgb, var(--border-color), var(--text-muted) 50%);
+}
+
+/* Rows: header, 2-line summary, tags pinned to the bottom */
+.project-card-face {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    block-size: 100%;
+    padding: 1rem 1.1rem;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+div.project-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+h2.project-card-title {
+    margin: 0;
+    font-size: 1em;
+    color: var(--text-primary);
 }
 
 /* Decorative project mark sized to the title text; the title itself
@@ -18,10 +73,182 @@ img.project-icon {
     object-fit: contain;
 }
 
+svg.project-card-arrow {
+    flex: none;
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+    margin-block-start: 0.15rem;
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.2s ease;
+}
+
+.project-card-interactive:hover svg.project-card-arrow {
+    stroke: var(--text-primary);
+}
+
+p.project-card-summary {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-secondary);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.project-card ul.tag-list {
+    margin-block-start: auto;
+    font-size: 0.8rem;
+}
+
 /* ================================================================= */
-/* Project tags and links */
-ul.tag-list,
-ul.project-links {
+/* Single-action card: the title link covers the whole card */
+a.project-card-link {
+    text-decoration: none;
+}
+
+a.project-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+a.project-card-link:focus-visible {
+    outline: none;
+}
+
+.project-card:has(a.project-card-link:focus-visible),
+summary.project-card-face:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+}
+
+/* ================================================================= */
+/* Multi-action card: native disclosure; open blurs the face and stacks the actions */
+summary.project-card-face {
+    border-radius: inherit;
+    list-style: none;
+    cursor: pointer;
+}
+
+summary.project-card-face::-webkit-details-marker {
+    display: none;
+}
+
+details.project-card[open] summary.project-card-face {
+    filter: blur(3px);
+    opacity: 0.35;
+}
+
+/* Keeps closing content rendered long enough for the actions to fade out */
+details.project-card::details-content {
+    transition: content-visibility 0.2s allow-discrete;
+}
+
+/* Clicks pass through the overlay to the blurred face, which closes the card */
+ul.project-card-actions {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 1rem;
+    list-style: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, scale 0.2s ease;
+    scale: 0.96;
+}
+
+/* A keyframe entrance runs even though closed content has no prior rendered style to transition from */
+details.project-card[open] ul.project-card-actions {
+    opacity: 1;
+    scale: 1;
+    animation: var(--project-card-actions-animation);
+}
+
+@keyframes project-card-actions-in {
+    from {
+        opacity: 0;
+        scale: 0.96;
+    }
+}
+
+ul.project-card-actions li {
+    inline-size: min(100%, 14rem);
+}
+
+/* Card-colored buttons; the border sits between the card's and full muted text */
+a.project-card-action {
+    display: block;
+    padding: 0.55rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--border-color), var(--text-muted) 35%);
+    border-radius: 0.5rem;
+    color: var(--text-primary);
+    background: var(--project-card-background);
+    font-size: 0.9rem;
+    text-align: center;
+    text-decoration: none;
+    pointer-events: auto;
+    transition: border-color 0.2s ease;
+}
+
+a.project-card-action:hover,
+a.project-card-action:focus-visible {
+    border-color: var(--text-muted);
+}
+
+/* Mouse/trackpad: hovering shows the actions; clicks no longer toggle the card, so it never sticks open.
+   Keyboard Enter/Space still toggles. Browsers without ::details-content keep click-to-open. */
+@supports selector(::details-content) {
+    @media (hover: hover) and (pointer: fine) {
+        details.project-card:hover::details-content {
+            content-visibility: visible;
+        }
+
+        details.project-card summary.project-card-face {
+            pointer-events: none;
+        }
+
+        details.project-card:hover summary.project-card-face {
+            filter: blur(3px);
+            opacity: 0.35;
+        }
+
+        details.project-card:hover ul.project-card-actions {
+            opacity: 1;
+            scale: 1;
+            animation: var(--project-card-actions-animation);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-card,
+    .project-card-face,
+    svg.project-card-arrow,
+    ul.project-card-actions,
+    a.project-card-action,
+    details.project-card::details-content {
+        transition: none;
+    }
+
+    .project-card {
+        --project-card-actions-animation: none;
+    }
+}
+
+/* ================================================================= */
+/* Project tags */
+ul.tag-list {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.25rem;
@@ -49,6 +276,99 @@ svg.tag-icon {
     fill: currentColor;
 }
 
-ul.project-links {
-    margin-block-start: 1em;
+/* ================================================================= */
+/* Compact sections (Self-Hosted, Experiments) */
+section.project-section {
+    margin-block-start: 4rem;
+}
+
+/* 1 row per entry: icon, title, single-line summary, trailing meta */
+a.compact-project {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--border-color);
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+a.compact-project img.project-icon {
+    align-self: center;
+    margin-inline-end: 0;
+}
+
+span.compact-project-title {
+    flex: none;
+    color: var(--text-primary);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.2s ease;
+}
+
+a.compact-project:hover span.compact-project-title,
+a.compact-project:focus-visible span.compact-project-title {
+    text-decoration-color: var(--text-primary);
+}
+
+span.compact-project-summary {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+span.compact-project-meta {
+    flex: none;
+    margin-inline-start: auto;
+    font-size: 0.8rem;
+}
+
+/* Narrow screens: summary drops below the title + meta line and wraps */
+@media (max-width: 30rem) {
+    a.compact-project {
+        flex-wrap: wrap;
+        row-gap: 0.25rem;
+    }
+
+    span.compact-project-summary {
+        flex-basis: 100%;
+        order: 1;
+        white-space: normal;
+    }
+}
+
+/* Native disclosure for rows past the visible count */
+details.compact-project-more summary {
+    margin-block: 1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-decoration-line: underline;
+    text-decoration-color: var(--text-muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    list-style: none;
+    cursor: pointer;
+}
+
+details.compact-project-more summary::-webkit-details-marker {
+    display: none;
+}
+
+details.compact-project-more summary:hover,
+details.compact-project-more summary:focus-visible {
+    text-decoration-color: var(--text-primary);
+}
+
+details.compact-project-more summary:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+}
+
+details.compact-project-more[open] span.compact-project-more-closed,
+details.compact-project-more:not([open]) span.compact-project-more-open {
+    display: none;
 }

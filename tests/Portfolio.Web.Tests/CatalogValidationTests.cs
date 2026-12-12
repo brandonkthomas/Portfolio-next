@@ -82,6 +82,61 @@ public sealed class CatalogValidationTests
         }
     }
 
+    [Fact]
+    public void Project_catalog_orders_by_section_then_order()
+    {
+        var catalogPath = CreateTemporaryFile(
+            """
+            {
+              "schemaVersion": 1,
+              "projects": [
+                { "slug": "toy", "title": "Toy", "summary": "A toy.", "order": 1, "section": "experiments", "tags": ["Web"], "liveUrl": "/toy/" },
+                { "slug": "app", "title": "App", "summary": "An app.", "order": 2, "section": "hosted", "tags": ["Web"], "liveUrl": "https://example.com" },
+                { "slug": "own", "title": "Own", "summary": "Own work.", "order": 3, "tags": ["Web"] }
+              ]
+            }
+            """);
+
+        try
+        {
+            var projects = JsonProjectCatalog.Load(catalogPath, AppContext.BaseDirectory).Projects;
+            Assert.Equal(["own", "app", "toy"], projects.Select(project => project.Slug));
+            Assert.Equal("projects", projects[0].EffectiveSection);
+        }
+        finally
+        {
+            File.Delete(catalogPath);
+        }
+    }
+
+    [Theory]
+    [InlineData("\"section\": \"Hosted\", \"liveUrl\": \"https://example.com\"", "must be projects, hosted, or experiments")]
+    [InlineData("\"section\": \"hosted\"", "requires a liveUrl or sourceUrl")]
+    [InlineData("\"section\": \"experiments\", \"liveUrl\": \"/toy/\", \"downloads\": [{ \"label\": \"Zip\", \"url\": \"https://example.com/toy.zip\" }]", "cannot have downloads")]
+    public void Project_catalog_rejects_invalid_compact_section_entries(string fields, string expectedError)
+    {
+        var catalogPath = CreateTemporaryFile(
+            $$"""
+            {
+              "schemaVersion": 1,
+              "projects": [
+                { "slug": "entry", "title": "Entry", "summary": "An entry.", "order": 1, "tags": ["Web"], {{fields}} }
+              ]
+            }
+            """);
+
+        try
+        {
+            var exception = Assert.Throws<CatalogValidationException>(() =>
+                JsonProjectCatalog.Load(catalogPath, AppContext.BaseDirectory));
+            Assert.Contains(expectedError, exception.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(catalogPath);
+        }
+    }
+
     [Theory]
     [InlineData("windows", true)]
     [InlineData("linux", true)]

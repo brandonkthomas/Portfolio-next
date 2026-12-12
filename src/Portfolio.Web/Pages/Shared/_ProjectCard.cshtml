@@ -1,0 +1,28 @@
+@model ProjectCard
+@* 1 project grid card. 0 actions: static. 1 action: the title link stretches over the card.
+   2+ actions: a native exclusive disclosure; opening it blurs the card and stacks the actions (no JavaScript). *@
+@if (Model.Actions.Count > 1)
+{
+    <details class="project-card project-card-interactive" name="project-card-actions">
+        <summary class="project-card-face">
+            <partial name="_ProjectCardFace" model="new ProjectCardFace(Model.Project, null, true)" />
+        </summary>
+        <ul class="project-card-actions" aria-label="Links for @Model.Project.Title">
+            @foreach (var action in Model.Actions)
+            {
+                <li>
+                    <a class="project-card-action" href="@action.Url" rel="@(action.IsExternal ? "external" : null)" aria-label="@action.AccessibleName">@action.Label</a>
+                </li>
+            }
+        </ul>
+    </details>
+}
+else
+{
+    var titleLink = Model.Actions.Count == 1 ? Model.Actions[0] : null;
+    <article class="project-card@(titleLink is null ? null : " project-card-interactive")">
+        <div class="project-card-face">
+            <partial name="_ProjectCardFace" model="new ProjectCardFace(Model.Project, titleLink, titleLink is not null)" />
+        </div>
+    </article>
+}

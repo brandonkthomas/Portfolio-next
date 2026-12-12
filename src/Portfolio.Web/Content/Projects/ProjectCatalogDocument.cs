@@ -36,8 +36,14 @@ public sealed record ProjectRecord
     /// <summary>Gets the project summary supplied by the content source.</summary>
     public string Summary { get; init; } = string.Empty;
 
-    /// <summary>Gets the explicit display order.</summary>
+    /// <summary>Gets the explicit display order within the project's section.</summary>
     public int Order { get; init; }
+
+    /// <summary>Gets the optional page section (projects, hosted, experiments); omitted means projects.</summary>
+    public string? Section { get; init; }
+
+    /// <summary>Gets the section this project renders in, defaulting omitted values to projects.</summary>
+    public string EffectiveSection => Section ?? ProjectSections.Projects;
 
     /// <summary>Gets the project technology or category labels.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
@@ -50,6 +56,38 @@ public sealed record ProjectRecord
 
     /// <summary>Gets optional downloadable project artifacts.</summary>
     public IReadOnlyList<ProjectDownload> Downloads { get; init; } = [];
+}
+
+/// <summary>
+/// Projects page section tokens accepted in catalog JSON, in display order
+/// </summary>
+public static class ProjectSections
+{
+    /// <summary>Own work, rendered as full entries.</summary>
+    public const string Projects = "projects";
+
+    /// <summary>Applications hosted for public use, rendered as a compact list.</summary>
+    public const string Hosted = "hosted";
+
+    /// <summary>Small interactive web pieces, rendered as a compact list.</summary>
+    public const string Experiments = "experiments";
+
+    /// <summary>Gets every section token in display order.</summary>
+    public static IReadOnlyList<string> DisplayOrder { get; } = [Projects, Hosted, Experiments];
+
+    /// <summary>Returns a section's display position, or -1 for an unknown token.</summary>
+    public static int RankOf(string section)
+    {
+        for (var index = 0; index < DisplayOrder.Count; index++)
+        {
+            if (string.Equals(DisplayOrder[index], section, StringComparison.Ordinal))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
 }
 
 /// <summary>

@@ -1,0 +1,16 @@
+@using Portfolio.Web.Content.Projects
+@model ProjectRecord
+@* Decorative project icon w/ placeholder fallback; Razor rewrites only literal ~/ paths, so the image tag helper resolves this catalog path to its fingerprinted URL *@
+@if (Model.Icon is not null)
+{
+    <img class="project-icon@(Model.Icon.InvertInDarkTheme ? " monochrome-icon" : null)"
+         src="@("~" + Model.Icon.Path)"
+         asp-append-version="true"
+         width="64"
+         height="64"
+         alt="">
+}
+else
+{
+    <img class="project-icon" src="~/assets/svg/project-placeholder.svg" width="64" height="64" alt="">
+}

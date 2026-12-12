@@ -1,0 +1,54 @@
+@model ProjectCardFace
+@* Card rows: icon + title w/ corner arrow, summary clamped to 2 lines, technology tags *@
+@functions {
+    private static readonly Dictionary<string, string> TagIcons = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".NET Core"] = "dotnet",
+        ["TypeScript"] = "typescript",
+        ["Three.js"] = "threejs",
+        ["CSS"] = "css",
+        ["C#"] = "c-sharp",
+        ["WPF"] = "dotnet",
+        ["Windows"] = "windows",
+        ["Shell"] = "bash",
+        ["CLI"] = "terminal",
+        ["Swift"] = "swift",
+        ["SwiftUI"] = "swift"
+    };
+}
+<div class="project-card-header">
+    <h2 class="project-card-title">
+        <partial name="_ProjectIcon" model="Model.Project" />
+        @if (Model.TitleLink is not null)
+        {
+            <a class="project-card-link" href="@Model.TitleLink.Url" rel="@(Model.TitleLink.IsExternal ? "external" : null)" aria-label="@Model.TitleLink.AccessibleName">@Model.Project.Title</a>
+        }
+        else
+        {
+            @Model.Project.Title
+        }
+    </h2>
+    @if (Model.Interactive)
+    {
+        <svg class="project-card-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M5 11 11 5M6 5h5v5" />
+        </svg>
+    }
+</div>
+
+<p class="project-card-summary">@Model.Project.Summary</p>
+
+<ul class="tag-list" aria-label="Technologies">
+    @foreach (var tag in Model.Project.Tags)
+    {
+        <li>
+            @if (TagIcons.TryGetValue(tag, out var iconName))
+            {
+                <svg class="tag-icon" aria-hidden="true" focusable="false">
+                    <use href="#tag-icon-@iconName"></use>
+                </svg>
+            }
+            <span>@tag</span>
+        </li>
+    }
+</ul>

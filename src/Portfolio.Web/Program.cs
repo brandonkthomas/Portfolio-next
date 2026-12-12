@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Portfolio.Web.Configuration;
+using Portfolio.Web.Endpoints;
 using Portfolio.Web.Health;
 using Portfolio.Web.Middleware;
 using Portfolio.Web.Services;
@@ -47,6 +48,22 @@ builder.Services
         options => options.ChangeDebounce >= TimeSpan.FromMilliseconds(50),
         $"{PhotoCatalogOptions.SectionName}:ChangeDebounce must be at least 50 milliseconds.")
     .ValidateOnStart();
+
+builder.Services
+    .AddOptions<VisitorOptions>()
+    .BindConfiguration(VisitorOptions.SectionName)
+    .Validate(
+        options => options.DedupeWindow > TimeSpan.Zero && options.FlushInterval >= TimeSpan.FromSeconds(1),
+        $"{VisitorOptions.SectionName}:DedupeWindow must be positive and FlushInterval at least 1 second.")
+    .Validate(
+        options => string.IsNullOrWhiteSpace(options.StatePath) || Directory.Exists(options.StatePath),
+        $"{VisitorOptions.SectionName}:StatePath must be an existing directory when set.")
+    .ValidateOnStart();
+
+// All-time visitor count, saved on an interval
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<VisitorCounter>();
+builder.Services.AddHostedService<VisitorCounterSaveService>();
 
 // Razor pages
 // JSON catalog loading/validation/refresh
@@ -126,6 +143,7 @@ app.MapGet("/sitemap.xml", (IOptions<PortfolioOptions> options, HttpResponse res
         $"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{urls}</urlset>\n",
         "application/xml; charset=utf-8");
 });
+app.MapVisitEndpoint();
 app.MapRazorPages().WithStaticAssets();
 
 app.Run();

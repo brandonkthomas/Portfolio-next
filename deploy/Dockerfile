@@ -41,12 +41,14 @@ WORKDIR /app
 
 ARG PORTFOLIO_RELEASE_ID=unversioned
 ARG PORTFOLIO_SOURCE_REVISION=unknown
+ARG PORTFOLIO_SOURCE_DATE=
 
 LABEL org.opencontainers.image.revision="${PORTFOLIO_SOURCE_REVISION}" \
       net.brandonthomas.portfolio.release="${PORTFOLIO_RELEASE_ID}"
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \
-    DOTNET_EnableDiagnostics=0
+    DOTNET_EnableDiagnostics=0 \
+    Portfolio__SourceDate=${PORTFOLIO_SOURCE_DATE}
 
 EXPOSE 8080
 

@@ -1,0 +1,20 @@
+@using System.Globalization
+@using Microsoft.Extensions.Options
+@using Portfolio.Web.Configuration
+@using Portfolio.Web.Services
+@inject VisitorCounter Visitors
+@inject IOptions<PortfolioOptions> Options
+@* All-time visitor count + the deployed commit's date; documents are never cached, so both are current *@
+@{
+    var count = Visitors.Count;
+    var updated = DateTimeOffset.TryParse(Options.Value.SourceDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+        ? date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)
+        : null;
+}
+<p class="site-stats">
+    <span>@count.ToString("N0", CultureInfo.InvariantCulture) all-time @(count == 1 ? "visitor" : "visitors")</span>
+    @if (updated is not null)
+    {
+        <span>Updated @updated</span>
+    }
+</p>

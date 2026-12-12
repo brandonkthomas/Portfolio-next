@@ -1,3 +1,5 @@
+import { recordVisit } from "./visits";
+
 const portfolioLinkSelector = "a[data-portfolio-link]";
 const portfolioMainSelector = "[data-portfolio-main]";
 const historyStateKey = "portfolio-navigation";
@@ -765,5 +767,6 @@ function initializePortfolioNavigation(closeMenu: () => void): void {
 
 const closeMenu = initializeMenu();
 initializePortfolioNavigation(closeMenu);
+recordVisit();
 
 export {};

@@ -65,7 +65,8 @@ public sealed class PortfolioResponsePolicyMiddleware(RequestDelegate next)
 
     private static bool IsNonStorable(HttpContext context) =>
         context.Response.StatusCode >= StatusCodes.Status300MultipleChoices
-        || context.Request.Path.StartsWithSegments("/health");
+        || context.Request.Path.StartsWithSegments("/health")
+        || context.Request.Path.StartsWithSegments("/api");
 
     private static bool IsHtml(string? contentType) =>
         contentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) is true;

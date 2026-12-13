@@ -288,6 +288,11 @@ p.site-stats {
     font-size: 0.8rem;
 }
 
+/* Temporarily hidden; the stats are still rendered and visits are still recorded */
+p.site-stats {
+    display: none;
+}
+
 /* ================================================================= */
 /* Theme control icon button */
 div.theme-control {
